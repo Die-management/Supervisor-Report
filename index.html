@@ -266,7 +266,7 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 <nav class="tabs"><button class="tab active" data-tab="entry" onclick="tab('entry')">Daily Report</button><button class="tab" data-tab="dashboard" onclick="tab('dashboard')">Dashboard</button><button class="tab" data-tab="handoverReport" onclick="tab('handoverReport')">Handover Report</button><button class="tab" data-tab="history" onclick="tab('history')">Reports & Export</button><button class="tab" data-tab="users" onclick="tab('users')">Supervisor Users</button></nav>
 <section id="entry">
 <div class="card" id="shiftCard"><h2>1. Shift information</h2><div class="grid"><div class="field"><label>Date</label><input id="date" type="date"></div><div class="field"><label>Shift</label><select id="shift"><option>1st</option><option>2nd</option><option>3rd</option></select></div><div class="field"><label>Supervisor</label><input id="supervisor"></div><div class="field"><label>Handover to</label><input id="handover" placeholder="Next shift supervisor"></div></div></div>
-<div class="card" id="coilCard"><div class="spread"><h2>2. Coil production & rejection</h2><button class="secondary small" onclick="addCoil()">＋ Add line</button></div><div class="mobile-line-tools"><div class="mobile-line-heading"><b>Select production line</b><span id="mobileLineProgress">0 / 8 completed</span></div><div id="mobileLineSelector" class="mobile-line-selector"></div><div class="mobile-line-hint">Enter one line at a time. Your entries stay saved while you switch lines.</div></div><div class="coil-entry-list"><table class="coil-entry-table"><thead><tr><th>Line</th><th>223.5 m coils (Nos.)</th><th>204 m coils (Nos.)</th><th>193 m coils (Nos.)</th><th>172 m coils (Nos.)</th><th>Short coils (Nos.)</th><th>Short coil metres</th><th>Total produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Rejection reason</th><th>Defect details</th><th></th></tr></thead><tbody id="coils"></tbody></table></div></div>
+<div class="card" id="coilCard"><div class="spread"><h2>2. Coil production & rejection</h2><button class="secondary small" onclick="addCoil()">＋ Add line</button></div><div class="mobile-line-tools"><div id="mobileLineSelector" class="mobile-line-selector" aria-label="Select production line"></div></div><div class="coil-entry-list"><table class="coil-entry-table"><thead><tr><th>Line</th><th>223.5 m coils (Nos.)</th><th>204 m coils (Nos.)</th><th>193 m coils (Nos.)</th><th>172 m coils (Nos.)</th><th>Short coils (Nos.)</th><th>Short coil metres</th><th>Total produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Rejection reason</th><th>Defect details</th><th></th></tr></thead><tbody id="coils"></tbody></table></div></div>
 <div class="card" id="manpowerCard"><div class="spread"><h2>3. Manpower & absenteeism</h2></div><div class="tablewrap"><table><thead><tr><th>Available</th><th>Absent</th><th>OT headcount</th><th></th></tr></thead><tbody id="man"></tbody></table></div></div>
 <div class="card" id="remarksCard"><h2>4. Shift remarks & handover</h2><div class="grid"><div class="field"><label>Shift remarks</label><textarea id="shiftRemarks" placeholder="General shift remarks"></textarea></div><div class="field"><label>Issues</label><textarea id="issues" placeholder="Issues observed during the shift"></textarea></div><div class="field"><label>Pending actions</label><textarea id="pendingActions" placeholder="Actions pending for the next shift"></textarea></div></div><div class="section-actions"><button class="secondary" onclick="save('Draft')">Save draft</button><button class="primary" onclick="save('Submitted')">Submit report</button></div><div id="saveMsg" class="muted"></div></div>
 </section>
@@ -389,7 +389,15 @@ function calcProduced(v){return n(v.c223)*223.5+n(v.c204)*204+n(v.c193)*193+n(v.
 function addCoil(v={}){let used=[...$("coils").querySelectorAll('[data-k=line]')].map(x=>x.value);if(!v.line){let next=LINES.find(x=>!used.includes(x));if(!next){alert("All 8 production lines are already added.");return;}v={...v,line:next};}let tr=document.createElement("tr");let count=(k)=>n(v[k]);const cell=(label,html)=>`<td data-label="${label}">${html}</td>`;tr.innerHTML=cell("Line",`<select data-k="line">${LINES.map(x=>`<option ${v.line===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("223.5 m coils (Nos.)",`<input data-k="c223" type="number" min="0" step="1" value="${count("c223")}">`)+cell("204 m coils (Nos.)",`<input data-k="c204" type="number" min="0" step="1" value="${count("c204")}">`)+cell("193 m coils (Nos.)",`<input data-k="c193" type="number" min="0" step="1" value="${count("c193")}">`)+cell("172 m coils (Nos.)",`<input data-k="c172" type="number" min="0" step="1" value="${count("c172")}">`)+cell("Short coils (Nos.)",`<input data-k="shortCount" type="number" min="0" step="1" value="${count("shortCount")}">`)+cell("Short coil metres (m)",`<input data-k="shortMetres" type="number" min="0" step=".1" value="${v.shortMetres??0}">`)+cell("Total produced (m)",`<input data-k="produced" type="number" readonly value="${calcProduced(v).toFixed(1)}" style="background:#f0f4f9;font-weight:700">`)+cell("Rejected coils (Nos.)",`<input data-k="rejectedCount" type="number" min="0" step="1" value="${v.rejectedCount??0}">`)+cell("Rejected coil metres (m)",`<input data-k="rejected" type="number" min="0" step=".1" value="${v.rejectedCoilMetres??v.rejected??v.rejectedMetres??0}">`)+cell("Process rejection (m)",`<input data-k="processRejectedMetres" type="number" min="0" step=".1" value="${v.processRejectedMetres??0}" placeholder="Process rejection m">`)+cell("Rejection reason",`<select data-k="reason"><option value="">Select</option>${["Dry spot","Resin rich","Void / porosity","Delamination","Surface defect","Dimensional issue","Fibre exposure","Tow break","Other"].map(x=>`<option ${v.reason===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("Defect details",`<input data-k="detail" value="${esc(v.detail||"")}" placeholder="Defect details">`)+cell("Action",`<button class="danger small" onclick="removeCoil(this)">Remove</button>`);$("coils").appendChild(tr);tr.querySelectorAll('input[type=number]:not([readonly])').forEach(el=>el.addEventListener('input',()=>{let values=Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value]));tr.querySelector('[data-k=produced]').value=calcProduced(values).toFixed(1);refreshMobileLines();}));tr.querySelectorAll('input:not([type=number]),select').forEach(el=>el.addEventListener('input',refreshMobileLines));tr.querySelectorAll('select').forEach(el=>el.addEventListener('change',refreshMobileLines));refreshMobileLines();}
 function removeCoil(btn){let tr=btn.closest("tr");let wasActive=tr.classList.contains("mobile-active");tr.remove();if(wasActive)activeMobileLine=Math.max(0,Math.min(activeMobileLine,$("coils").querySelectorAll("tr").length-1));refreshMobileLines();}
 function selectMobileLine(index){let rows=[...$("coils").querySelectorAll("tr")];if(!rows.length)return;activeMobileLine=Math.max(0,Math.min(index,rows.length-1));rows.forEach((r,i)=>r.classList.toggle("mobile-active",i===activeMobileLine));refreshMobileLines(false);}
-function refreshMobileLines(selectFirst=true){let rows=[...$("coils").querySelectorAll("tr")],host=$("mobileLineSelector");if(!host)return;if(selectFirst&&activeMobileLine>=rows.length)activeMobileLine=Math.max(0,rows.length-1);rows.forEach((r,i)=>r.classList.toggle("mobile-active",i===activeMobileLine));let complete=0;host.innerHTML=rows.map((r,i)=>{let line=r.querySelector('[data-k=line]')?.value||`Line ${i+1}`;let entered=[...r.querySelectorAll('input:not([readonly])')].some(x=>String(x.value||"").trim()!==""&&Number(x.value)!==0)||!!r.querySelector('[data-k=reason]')?.value||!!r.querySelector('[data-k=detail]')?.value;if(entered)complete++;return `<button type="button" class="${i===activeMobileLine?'active ':''}${entered?'complete':''}" onclick="selectMobileLine(${i})">${line}</button>`}).join("");$("mobileLineProgress").textContent=`${complete} / ${rows.length} entered`;let add=document.querySelector('#coilCard .spread button');if(add)add.disabled=rows.length>=LINES.length;}
+function refreshMobileLines(selectFirst=true){
+ let rows=[...$("coils").querySelectorAll("tr")],host=$("mobileLineSelector");if(!host)return;
+ if(selectFirst&&activeMobileLine>=rows.length)activeMobileLine=Math.max(0,rows.length-1);
+ rows.forEach((r,i)=>r.classList.toggle("mobile-active",i===activeMobileLine));
+ let enteredRows=new Set(rows.filter(r=>[...r.querySelectorAll('input:not([readonly])')].some(x=>String(x.value||"").trim()!==""&&Number(x.value)!==0)||!!r.querySelector('[data-k=reason]')?.value||!!r.querySelector('[data-k=detail]')?.value).map(r=>r.querySelector('[data-k=line]')?.value));
+ host.innerHTML=LINES.map((line)=>{let idx=rows.findIndex(r=>r.querySelector('[data-k=line]')?.value===line);return `<button type="button" class="${idx===activeMobileLine?'active ':''}${enteredRows.has(line)?'complete':''}" onclick="selectMobileLineByName('${line}')">${line}</button>`}).join("");
+ let add=document.querySelector('#coilCard .spread button');if(add)add.disabled=rows.length>=LINES.length;
+}
+function selectMobileLineByName(line){let rows=[...$("coils").querySelectorAll("tr")],idx=rows.findIndex(r=>r.querySelector('[data-k=line]')?.value===line);if(idx>=0)selectMobileLine(idx);}
 function jumpTo(id){let target=$(id);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});}}
 function coilData(){return [...$("coils").querySelectorAll("tr")].map(tr=>{let g=k=>tr.querySelector(`[data-k=${k}]`).value;let x={line:g("line"),c223:n(g("c223")),c204:n(g("c204")),c193:n(g("c193")),c172:n(g("c172")),shortCount:n(g("shortCount")),shortMetres:n(g("shortMetres")),rejectedCount:n(g("rejectedCount")),rejected:n(g("rejected")),rejectedCoilMetres:n(g("rejected")),processRejectedMetres:n(g("processRejectedMetres")),reason:g("reason"),detail:g("detail")};x.rejectedMetres=x.rejected;x.produced=calcProduced(x);return x;}).filter(x=>x.produced||x.rejected||x.processRejectedMetres||x.rejectedCount||x.c223||x.c204||x.c193||x.c172||x.shortCount);}
 function addMan(v={}){let tr=document.createElement("tr");tr.innerHTML=`<td><input data-k="available" type="number" min="0" value="${v.available??""}"></td><td><input data-k="absent" type="number" min="0" value="${v.absent??0}"></td><td><input data-k="otCount" type="number" min="0" value="${v.otCount??0}"></td><td><button class="danger small" onclick="this.closest('tr').remove()">Remove</button></td>`;$("man").appendChild(tr);}
@@ -435,7 +443,39 @@ function dashboardToday(){$("dashboardDate").value=today();dashboard();}
 function dashboard(){let selected=$("dashboardDate").value||today();$("dashboardDate").value=selected;let arr=reports.filter(r=>r.date===selected);let coil=0,full=0,short=0,rej=0,processRej=0,rejectedCoils=0,abs=0;arr.forEach(r=>{let t=totals(r);coil+=t.coil;full+=t.full;short+=t.short;rej+=t.rej;processRej+=t.processRej;rejectedCoils+=t.rejectedCoils;abs+=(r.manpower||[]).reduce((s,x)=>s+n(x.absent),0)});$("dReports").textContent=arr.length;$("dFullCoils").textContent=full;$("dShortCoils").textContent=short;$("dCoils").textContent=coil;$("dRejectedCoils").textContent=rejectedCoils;$("dReject").textContent=rej.toFixed(1);$("dProcessReject").textContent=processRej.toFixed(1);$("dAbsent").textContent=abs;$("lineSummary").innerHTML=LINES.map(l=>{let c=arr.flatMap(r=>(r.coils||[]).filter(x=>x.line===l));let f=c.reduce((a,x)=>a+n(x.c223)+n(x.c204)+n(x.c193)+n(x.c172),0),sh=c.reduce((a,x)=>a+n(x.shortCount),0);return `<tr><td><b>${l}</b></td><td>${f}</td><td>${sh}</td><td>${f+sh}</td><td>${c.reduce((a,x)=>a+(x.produced!=null?n(x.produced):calcProduced(x)),0).toFixed(1)}</td><td>${c.reduce((a,x)=>a+n(x.rejectedCount),0)}</td><td>${c.reduce((a,x)=>a+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres),0).toFixed(1)}</td><td>${c.reduce((a,x)=>a+n(x.processRejectedMetres),0).toFixed(1)}</td></tr>`}).join("");let reasons={};arr.flatMap(r=>r.coils||[]).filter(x=>n(x.rejected)>0).forEach(x=>reasons[x.reason||"Not specified"]=(reasons[x.reason||"Not specified"]||0)+n(x.rejected));$("reasonSummary").innerHTML=Object.entries(reasons).map(([k,v])=>`<div class="spread statline"><span>${esc(k)}</span><b>${v.toFixed(1)} m</b></div>`).join("")||"No rejection data.";let m=arr.flatMap(r=>r.manpower||[]);$("manSummary").innerHTML=m.length?`Available <b>${m.reduce((s,x)=>s+n(x.available),0)}</b> · Absent <b>${m.reduce((s,x)=>s+n(x.absent),0)}</b> · OT headcount <b>${m.reduce((s,x)=>s+n(x.otCount),0)}</b>`:"No manpower data.";}
 function previousShift(date,shift){let d=new Date(date+"T12:00:00");if(shift==="1st"){d.setDate(d.getDate()-1);return {date:d.toISOString().slice(0,10),shift:"3rd"};}return {date,shift:shift==="2nd"?"1st":"2nd"};}
 function renderHandover(){let date=$("handoverDate").value||today(),shift=$("handoverShift").value,prev=previousShift(date,shift);let r=reports.find(x=>x.date===prev.date&&x.shift===prev.shift&&x.status==="Submitted");let host=$("handoverContent");if(!r){host.innerHTML=`<div class="note">No submitted report found for the previous shift: <b>${esc(prev.date)} · ${prev.shift} shift</b>. The previous supervisor must submit the shift report before it appears here.</div>`;return;}let block=(label,value)=>`<div class="card" style="margin:10px 0"><b style="display:block;color:var(--navy);margin-bottom:6px">${label}</b><div style="white-space:pre-wrap">${esc(value||"Not recorded")}</div></div>`;host.innerHTML=`<div class="grid3"><div class="kpi"><span>Previous shift date</span><b style="font-size:17px">${esc(r.date)} · ${esc(r.shift)} shift</b></div><div class="kpi"><span>Outgoing supervisor</span><b style="font-size:17px">${esc(r.supervisor)}</b></div><div class="kpi"><span>Handover addressed to</span><b style="font-size:17px">${esc(r.handover||"Not specified")}</b></div></div>${block("Shift remarks",r.shiftRemarks??r.remarks)}${block("Issues",r.issues)}${block("Pending actions",r.pendingActions)}`;}
-function printHandover(){if(!$('handoverContent').querySelector('.kpi')){alert('No previous shift handover report to print.');return;}let w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the handover report.');return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>KECI Shift Handover</title><style>body{font:14px Arial,sans-serif;padding:24px;color:#17263b}h1{font-size:20px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kpi,.card{border:1px solid #d5dde8;border-radius:8px;padding:12px;margin:10px 0;break-inside:avoid}.kpi span{display:block;color:#52657d;font-size:12px}.kpi b{display:block;margin-top:6px}.card b{display:block;margin-bottom:6px;color:#142b49}.card div{white-space:pre-wrap}@media(max-width:600px){.grid3{grid-template-columns:1fr}}@media print{body{padding:0}}</style></head><body><h1>KECI Production – Shift Handover Report</h1>${$('handoverContent').innerHTML}</body></html>`);w.document.close();w.focus();w.print();}
+function printHandover(){if(!$('handoverContent').querySelector('.kpi')){alert('No previous shift handover report to print.');return;}let w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the handover report.');return;}w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>KECI Shift Handover</title><style>body{font:14px Arial,sans-serif;padding:24px;color:#17263b}h1{font-size:20px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kpi,.card{border:1px solid #d5dde8;border-radius:8px;padding:12px;margin:10px 0;break-inside:avoid}.kpi span{display:block;color:#52657d;font-size:12px}.kpi b{display:block;margin-top:6px}.card b{display:block;margin-bottom:6px;color:#142b49}.card div{white-space:pre-wrap}@media(max-width:600px){.grid3{grid-template-columns:1fr}}@media print{body{padding:0}}</style></head><body><h1>KECI Production – Shift Handover Report</h1>${$('handoverContent').innerHTML}
+<style id="mobile-single-line-and-fluid-layout">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.wrap{width:100%;max-width:1450px;margin-inline:auto}
+.card,.field,.grid,.grid3,.spread,.row{min-width:0;max-width:100%}
+input,select,textarea,button{max-width:100%}
+.tablewrap,.coil-entry-list{max-width:100%;overflow-x:auto}
+@media(max-width:600px){
+ .mobile-line-tools{display:block!important;margin:4px 0 12px;padding:0;background:transparent;border:0}
+ .mobile-line-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .mobile-line-selector button{min-width:0;width:100%;min-height:42px;padding:8px 3px;font-size:13px;border:1px solid #cbd9e9;background:#fff;color:#25415f;border-radius:9px}
+ .mobile-line-selector button.active{background:#087e8b;color:#fff;border-color:#087e8b}
+ .mobile-line-selector button.complete:not(.active){background:#e4f5eb;border-color:#a8d9bb;color:#12633b}
+ #coils tr{display:none!important}
+ #coils tr.mobile-active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;gap:9px;padding:12px}
+ #coils tr.mobile-active td{display:block;min-width:0;width:100%;grid-column:1/-1}
+ #coils tr.mobile-active td input,#coils tr.mobile-active td select{width:100%;min-width:0}
+ #coils tr.mobile-active td:last-child{display:none}
+ #coilCard>.spread>button{display:none!important}
+ .wrap{padding:clamp(8px,2.5vw,14px)}
+ .card{padding:clamp(10px,2.8vw,16px);overflow:hidden}
+ .grid,.grid3{grid-template-columns:minmax(0,1fr)}
+ .spread{flex-wrap:wrap;gap:8px}
+ .tabs{max-width:100%;overflow-x:auto}
+ .tab{white-space:nowrap}
+ .mobile-entry-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:601px) and (max-width:900px){
+ .wrap{padding:12px}
+ .grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</body></html>`);w.document.close();w.focus();w.print();}
 
 function xml(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
 function sheet(name,rows){let data=rows.length?rows:[{Information:"No records"}],keys=[...new Set(data.flatMap(o=>Object.keys(o)))];let row=(vals,header=false)=>`<Row>${vals.map(v=>`<Cell${header?' ss:StyleID="Header"':''}><Data ss:Type="${typeof v==="number"?"Number":"String"}">${xml(v)}</Data></Cell>`).join("")}</Row>`;return `<Worksheet ss:Name="${xml(name)}"><Table>${row(keys,true)}${data.map(o=>row(keys.map(k=>o[k]??""))).join("")}</Table></Worksheet>`;}
@@ -479,4 +519,36 @@ async function removeUser(uid){
  await renderUsers();
 }
 $("dashboardDate").value=today();init().catch(e=>{document.body.innerHTML="<p style='padding:30px'>Could not initialise KECI app: "+esc(e.message)+"</p>";});
-</script></body></html>
+</script>
+<style id="mobile-single-line-and-fluid-layout">
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.wrap{width:100%;max-width:1450px;margin-inline:auto}
+.card,.field,.grid,.grid3,.spread,.row{min-width:0;max-width:100%}
+input,select,textarea,button{max-width:100%}
+.tablewrap,.coil-entry-list{max-width:100%;overflow-x:auto}
+@media(max-width:600px){
+ .mobile-line-tools{display:block!important;margin:4px 0 12px;padding:0;background:transparent;border:0}
+ .mobile-line-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .mobile-line-selector button{min-width:0;width:100%;min-height:42px;padding:8px 3px;font-size:13px;border:1px solid #cbd9e9;background:#fff;color:#25415f;border-radius:9px}
+ .mobile-line-selector button.active{background:#087e8b;color:#fff;border-color:#087e8b}
+ .mobile-line-selector button.complete:not(.active){background:#e4f5eb;border-color:#a8d9bb;color:#12633b}
+ #coils tr{display:none!important}
+ #coils tr.mobile-active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;gap:9px;padding:12px}
+ #coils tr.mobile-active td{display:block;min-width:0;width:100%;grid-column:1/-1}
+ #coils tr.mobile-active td input,#coils tr.mobile-active td select{width:100%;min-width:0}
+ #coils tr.mobile-active td:last-child{display:none}
+ #coilCard>.spread>button{display:none!important}
+ .wrap{padding:clamp(8px,2.5vw,14px)}
+ .card{padding:clamp(10px,2.8vw,16px);overflow:hidden}
+ .grid,.grid3{grid-template-columns:minmax(0,1fr)}
+ .spread{flex-wrap:wrap;gap:8px}
+ .tabs{max-width:100%;overflow-x:auto}
+ .tab{white-space:nowrap}
+ .mobile-entry-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:601px) and (max-width:900px){
+ .wrap{padding:12px}
+ .grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</body></html>
