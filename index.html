@@ -258,11 +258,22 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 </style>
 
 </head><body>
-<header class="top"><div><div class="brand">KECI Production Reporting</div><div class="sub">OFFLINE SUPERVISOR SHIFT REPORTING · L-1 TO L-8</div></div><div class="row"><span id="clock" class="muted" style="color:#fff;font-weight:700;min-width:190px;text-align:right"></span><span id="who" class="muted" style="color:#dce7f5"></span><button id="logout" class="secondary small hidden" onclick="signOut()">Sign out</button></div></header>
-<section id="setup" class="login wrap hidden"><div class="card"><h1>Initial Manager setup</h1><p>Create the first shared Manager account for this KECI reporting system. This is required only once for the Firebase project.</p><div class="field"><label>Manager name</label><input id="firstName" placeholder="Enter name"></div><div class="field" style="margin-top:10px"><label>Login ID</label><input id="firstUser" placeholder="e.g. supervisor1"></div><div class="field" style="margin-top:10px"><label>Password (minimum 6 characters)</label><input id="firstPass" type="password"></div><button class="primary" style="width:100%;margin-top:15px" onclick="createFirstUser()">Create shared Manager login</button><div id="setupMsg" class="muted"></div></div></section>
-<section id="login" class="login wrap hidden"><div class="card"><h1>Manager / Supervisor Login</h1><p class="muted">Sign in with your shared Supervisor ID and password. Internet is required.</p><div class="field"><label>Login ID</label><input id="loginUser" autocomplete="username"></div><div class="field" style="margin-top:10px"><label>Password / PIN</label><input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()"></div><button class="primary" style="width:100%;margin-top:15px" onclick="signIn()">Sign in</button><div id="loginMsg" class="muted"></div><p style="margin-top:12px;font-size:12px"><a href="#" onclick="show('setup');return false">First-time Manager account setup</a></p></div></section>
+<header class="top"><div><div class="brand">KECI Production Reporting</div><div class="sub">OFFLINE SUPERVISOR SHIFT REPORTING · L-1 TO L-8</div></div><div class="row"><span id="clock" class="muted" style="color:#fff;font-weight:700;min-width:190px;text-align:right"></span><span id="who" class="muted" style="color:#dce7f5"></span><button id="changePasswordBtn" class="secondary small hidden" onclick="openPasswordChange()">Change password</button><button id="logout" class="secondary small hidden" onclick="signOut()">Sign out</button></div></header>
+
+<section id="login" class="login wrap hidden"><div class="card"><h1>Manager / Supervisor Login</h1><p class="muted">Sign in with your shared Supervisor ID and password. Internet is required.</p><div class="field"><label>Login ID</label><input id="loginUser" autocomplete="username"></div><div class="field" style="margin-top:10px"><label>Password / PIN</label><input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()"></div><button class="primary" style="width:100%;margin-top:15px" onclick="signIn()">Sign in</button><div id="loginMsg" class="muted"></div></div></section>
 <main id="main" class="wrap hidden">
 <div class="spread" style="margin-bottom:12px"><div><b id="welcome">Daily shift report</b><div class="muted">Save one report per supervisor, date and shift. Add all applicable lines and streams.</div></div><div class="row"><button class="secondary" onclick="loadAll()">Refresh</button></div></div>
+<section id="passwordPanel" class="card hidden" style="margin-bottom:12px">
+<h2>Change your password</h2>
+<p class="muted">Enter your current password and choose a new password (minimum 6 characters).</p>
+<div class="grid3">
+<div class="field"><label>Current password</label><input id="currentPassword" type="password" autocomplete="current-password"></div>
+<div class="field"><label>New password</label><input id="newOwnPassword" type="password" autocomplete="new-password"></div>
+<div class="field"><label>Confirm new password</label><input id="confirmOwnPassword" type="password" autocomplete="new-password"></div>
+</div>
+<div class="section-actions"><button class="primary" onclick="changeOwnPassword()">Update password</button><button class="secondary" onclick="closePasswordChange()">Cancel</button></div>
+<div id="passwordMsg" class="muted"></div>
+</section>
 <nav class="tabs"><button class="tab active" data-tab="entry" onclick="tab('entry')">Daily Report</button><button class="tab" data-tab="dashboard" onclick="tab('dashboard')">Dashboard</button><button class="tab" data-tab="handoverReport" onclick="tab('handoverReport')">Handover Report</button><button class="tab" data-tab="history" onclick="tab('history')">Reports & Export</button><button class="tab" data-tab="users" onclick="tab('users')">Supervisor Users</button></nav>
 <section id="entry">
 <div class="card" id="shiftCard"><h2>1. Shift information</h2><div class="grid"><div class="field"><label>Date</label><input id="date" type="date"></div><div class="field"><label>Shift</label><select id="shift"><option>1st</option><option>2nd</option><option>3rd</option></select></div><div class="field"><label>Supervisor</label><input id="supervisor"></div><div class="field"><label>Handover to</label><input id="handover" placeholder="Next shift supervisor"></div></div></div>
@@ -273,12 +284,13 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 <section id="dashboard" class="hidden"><div class="card"><div class="spread"><h2>Production dashboard</h2><div class="row"><button class="secondary small" onclick="dashboardToday()">Today</button><label class="muted">Select date <input id="dashboardDate" type="date" onchange="dashboard()"></label></div></div><div class="kpis"><div class="kpi"><b id="dReports">0</b><span>Shift reports</span></div><div class="kpi"><b id="dFullCoils">0</b><span>Full coils</span></div><div class="kpi"><b id="dShortCoils">0</b><span>Short coils</span></div><div class="kpi"><b id="dCoils">0</b><span>Total coils produced</span></div><div class="kpi"><b id="dRejectedCoils">0</b><span>Rejected coils</span></div><div class="kpi"><b id="dReject">0</b><span>Rejected coil metres</span></div><div class="kpi"><b id="dProcessReject">0</b><span>Process rejection (m)</span></div><div class="kpi"><b id="dAbsent">0</b><span>Absent headcount</span></div></div></div>
 <div class="card"><h2>Line-wise summary</h2><div class="tablewrap"><table><thead><tr><th>Line</th><th>Full coils (Nos.)</th><th>Short coils (Nos.)</th><th>Total coils (Nos.)</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th></tr></thead><tbody id="lineSummary"></tbody></table></div></div><div class="card"><h2>Rejection reason analysis</h2><div id="reasonSummary" class="muted">No rejection data.</div></div><div class="card"><h2>Manpower summary</h2><div id="manSummary" class="muted">No manpower data.</div></div></section>
 <section id="handoverReport" class="hidden"><div class="card"><div class="spread"><div><h2>Previous Shift Handover</h2><p class="muted">View the previous shift report for the selected incoming shift. Only submitted reports are shown.</p></div><button class="secondary" onclick="printHandover()">Print handover</button></div><div class="grid"><div class="field"><label>Incoming shift date</label><input id="handoverDate" type="date" onchange="renderHandover()"></div><div class="field"><label>Incoming shift</label><select id="handoverShift" onchange="renderHandover()"><option>1st</option><option>2nd</option><option>3rd</option></select></div></div><div id="handoverContent" style="margin-top:14px"><div class="note">Select the incoming shift to view the previous shift handover.</div></div></div></section>
-<section id="history" class="hidden"><div class="card"><div class="spread"><h2>Saved shift reports</h2><div class="row"><button class="primary" onclick="exportExcel()">Export Excel workbook</button><button class="secondary" onclick="backup()">Download JSON backup</button><button class="secondary" onclick="restore()">Restore JSON</button></div></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Supervisor</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Total rejection (m)</th><th>Coils</th><th>Status</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Excel export contains three worksheets: Shift Summary, Coil & Rejection, and Manpower.</p><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFile(this)"></div></section>
-<section id="users" class="hidden"><div class="card"><h2>Supervisor login management</h2><p class="muted">Create Manager or Supervisor logins for this browser profile. Managers have full access; supervisors can manage daily reports, handovers and exports. Login records are stored on this computer.</p><div class="grid3"><div class="field"><label>Supervisor name</label><input id="newName"></div><div class="field"><label>Login ID</label><input id="newLogin"></div><div class="field"><label>Password / PIN</label><input id="newPassword" type="password"></div><div class="field"><label>Role</label><select id="newRole"><option value="supervisor">Supervisor</option><option value="manager">Manager</option></select></div></div><div class="section-actions"><button class="primary" onclick="addUser()">Add user</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="note">Local browser storage is not a secure enterprise identity system. Protect the Windows user account and keep regular JSON backups.</div></div></section>
+<section id="history" class="hidden"><div class="card"><div class="spread"><h2>Saved shift reports</h2><div class="row"><button class="primary" onclick="exportExcel()">Export Excel workbook</button><button class="secondary" onclick="backup()">Download JSON backup</button><button class="secondary" onclick="restore()">Restore JSON</button></div></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Supervisor</th><th>Submitted at</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Total rejection (m)</th><th>Coils</th><th>Status</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Excel export contains three worksheets: Shift Summary, Coil & Rejection, and Manpower.</p><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFile(this)"></div></section>
+<section id="users" class="hidden"><div class="card"><h2>Supervisor login management</h2><p class="muted">Managers can create, edit, enable or disable Manager and Supervisor accounts, and set a new password. Disabled users cannot sign in. Existing reports are retained.</p><div class="grid3"><div class="field"><label>Supervisor name</label><input id="newName"></div><div class="field"><label>Login ID</label><input id="newLogin"></div><div class="field"><label>Password / PIN</label><input id="newPassword" type="password"></div><div class="field"><label>Role</label><select id="newRole"><option value="supervisor">Supervisor</option><option value="manager">Manager</option></select></div></div><div class="section-actions"><button class="primary" onclick="addUser()">Add user</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role / Status</th><th>Actions</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="note">Local browser storage is not a secure enterprise identity system. Protect the Windows user account and keep regular JSON backups.</div></div></section>
 <div id="mobileEntryNav" class="mobile-entry-nav" aria-label="Daily report navigation"><button type="button" onclick="jumpTo('shiftCard')"><span>1</span>Shift</button><button type="button" onclick="jumpTo('coilCard')"><span>2</span>Lines</button><button type="button" onclick="jumpTo('manpowerCard')"><span>3</span>Manpower</button><button type="button" onclick="jumpTo('remarksCard')"><span>4</span>Remarks</button><button type="button" class="mobile-submit" onclick="save('Submitted')">Submit</button></div></main><div class="foot">KECI Production Supervisor Reporting · Offline local database · Data remains in this browser profile</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script>
 
 const firebaseConfig = {
@@ -319,7 +331,7 @@ function all(store){return new Promise((resolve,reject)=>{let q=db.transaction(s
 function put(store,obj){return new Promise((resolve,reject)=>{let tx=db.transaction(store,"readwrite");tx.objectStore(store).put(obj);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)});}
 function del(store,id){return new Promise((resolve,reject)=>{let tx=db.transaction(store,"readwrite");tx.objectStore(store).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}function n(v){return Number(v)||0;}function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16);}
-function show(id){["setup","login","main"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function show(id){["login","main"].forEach(x=>{const el=$(x);if(el)el.classList.toggle("hidden",x!==id);});}
 
 async function init(){
   await openDB();
@@ -378,12 +390,13 @@ async function signIn(){
 async function afterLogin(){
   $("who").textContent=activeUser.name;
   $("logout").classList.remove("hidden");
+  $("changePasswordBtn").classList.remove("hidden");
   $("welcome").textContent="Welcome, "+activeUser.name+" · "+(activeUser.role==="manager"?"Manager":"Supervisor");
   show("main");applyRoleAccess();newReport();await loadAll();
 }
-async function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("loginPass").value="";if(auth)await auth.signOut();show("login");}
+async function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("changePasswordBtn").classList.add("hidden");$("loginPass").value="";if(auth)await auth.signOut();show("login");}
 function applyRoleAccess(){const manager=activeUser?.role==="manager";document.querySelectorAll(".tabs .tab").forEach(b=>{const t=b.dataset.tab;b.classList.toggle("hidden",!manager&&(t==="dashboard"||t==="users"));});}
-function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("loginPass").value="";show("login");}
+function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("changePasswordBtn").classList.add("hidden");$("loginPass").value="";show("login");}
 function tab(t){if(activeUser?.role!=="manager"&&(t==="dashboard"||t==="users"))t="entry";["entry","dashboard","handoverReport","history","users"].forEach(x=>{$(x).classList.toggle("hidden",x!==t);document.querySelector(`[data-tab=${x}]`).classList.toggle("active",x===t)});$("mobileEntryNav").style.display=t==="entry"?"":"none";if(t==="dashboard")dashboard();if(t==="handoverReport"){$("handoverDate").value=$("handoverDate").value||today();renderHandover();}if(t==="history")history();if(t==="users")renderUsers();}
 function calcProduced(v){return n(v.c223)*223.5+n(v.c204)*204+n(v.c193)*193+n(v.c172)*172+n(v.shortMetres);}
 function addCoil(v={}){let used=[...$("coils").querySelectorAll('[data-k=line]')].map(x=>x.value);if(!v.line){let next=LINES.find(x=>!used.includes(x));if(!next){alert("All 8 production lines are already added.");return;}v={...v,line:next};}let tr=document.createElement("tr");let count=(k)=>n(v[k]);const cell=(label,html)=>`<td data-label="${label}">${html}</td>`;tr.innerHTML=cell("Line",`<select data-k="line">${LINES.map(x=>`<option ${v.line===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("223.5 m coils (Nos.)",`<input data-k="c223" type="number" min="0" step="1" value="${count("c223")}">`)+cell("204 m coils (Nos.)",`<input data-k="c204" type="number" min="0" step="1" value="${count("c204")}">`)+cell("193 m coils (Nos.)",`<input data-k="c193" type="number" min="0" step="1" value="${count("c193")}">`)+cell("172 m coils (Nos.)",`<input data-k="c172" type="number" min="0" step="1" value="${count("c172")}">`)+cell("Short coils (Nos.)",`<input data-k="shortCount" type="number" min="0" step="1" value="${count("shortCount")}">`)+cell("Short coil metres (m)",`<input data-k="shortMetres" type="number" min="0" step=".1" value="${v.shortMetres??0}">`)+cell("Total produced (m)",`<input data-k="produced" type="number" readonly value="${calcProduced(v).toFixed(1)}" style="background:#f0f4f9;font-weight:700">`)+cell("Rejected coils (Nos.)",`<input data-k="rejectedCount" type="number" min="0" step="1" value="${v.rejectedCount??0}">`)+cell("Rejected coil metres (m)",`<input data-k="rejected" type="number" min="0" step=".1" value="${v.rejectedCoilMetres??v.rejected??v.rejectedMetres??0}">`)+cell("Process rejection (m)",`<input data-k="processRejectedMetres" type="number" min="0" step=".1" value="${v.processRejectedMetres??0}" placeholder="Process rejection m">`)+cell("Rejection reason",`<select data-k="reason"><option value="">Select</option>${["Dry spot","Resin rich","Void / porosity","Delamination","Surface defect","Dimensional issue","Fibre exposure","Tow break","Other"].map(x=>`<option ${v.reason===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("Defect details",`<input data-k="detail" value="${esc(v.detail||"")}" placeholder="Defect details">`)+cell("Action",`<button class="danger small" onclick="removeCoil(this)">Remove</button>`);$("coils").appendChild(tr);tr.querySelectorAll('input[type=number]:not([readonly])').forEach(el=>el.addEventListener('input',()=>{let values=Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value]));tr.querySelector('[data-k=produced]').value=calcProduced(values).toFixed(1);refreshMobileLines();}));tr.querySelectorAll('input:not([type=number]),select').forEach(el=>el.addEventListener('input',refreshMobileLines));tr.querySelectorAll('select').forEach(el=>el.addEventListener('change',refreshMobileLines));refreshMobileLines();}
@@ -402,7 +415,7 @@ function jumpTo(id){let target=$(id);if(target){target.scrollIntoView({behavior:
 function coilData(){return [...$("coils").querySelectorAll("tr")].map(tr=>{let g=k=>tr.querySelector(`[data-k=${k}]`).value;let x={line:g("line"),c223:n(g("c223")),c204:n(g("c204")),c193:n(g("c193")),c172:n(g("c172")),shortCount:n(g("shortCount")),shortMetres:n(g("shortMetres")),rejectedCount:n(g("rejectedCount")),rejected:n(g("rejected")),rejectedCoilMetres:n(g("rejected")),processRejectedMetres:n(g("processRejectedMetres")),reason:g("reason"),detail:g("detail")};x.rejectedMetres=x.rejected;x.produced=calcProduced(x);return x;}).filter(x=>x.produced||x.rejected||x.processRejectedMetres||x.rejectedCount||x.c223||x.c204||x.c193||x.c172||x.shortCount);}
 function addMan(v={}){let tr=document.createElement("tr");tr.innerHTML=`<td><input data-k="available" type="number" min="0" value="${v.available??""}"></td><td><input data-k="absent" type="number" min="0" value="${v.absent??0}"></td><td><input data-k="otCount" type="number" min="0" value="${v.otCount??0}"></td><td><button class="danger small" onclick="this.closest('tr').remove()">Remove</button></td>`;$("man").appendChild(tr);}
 function manData(){return [...$("man").querySelectorAll("tr")].map(tr=>{let g=k=>tr.querySelector(`[data-k=${k}]`).value;return {available:n(g("available")),absent:n(g("absent")),otCount:n(g("otCount"))}}).filter(x=>x.available||x.absent||x.otCount);}
-function newReport(message="New report",defaults={}){editId=null;$("date").value=defaults.date||today();$("shift").value=defaults.shift||"1st";$("supervisor").value=defaults.supervisor||activeUser?.name||"";$("handover").value="";$("shiftRemarks").value="";$("issues").value="";$("pendingActions").value="";$("coils").innerHTML="";$("man").innerHTML="";if(window.matchMedia("(max-width: 600px)").matches){LINES.forEach(line=>addCoil({line}));}else{addCoil();}activeMobileLine=0;selectMobileLine(0);addMan();$("saveMsg").textContent=message;}
+function newReport(message="New report",defaults={}){editId=null;$("date").value=defaults.date||today();$("shift").value=defaults.shift||"1st";$("supervisor").value=defaults.supervisor||activeUser?.name||"";$("handover").value="";$("shiftRemarks").value="";$("issues").value="";$("pendingActions").value="";$("coils").innerHTML="";$("man").innerHTML="";if(window.matchMedia("(max-width: 900px)").matches){LINES.forEach(line=>addCoil({line}));}else{addCoil();}activeMobileLine=0;selectMobileLine(0);addMan();$("saveMsg").textContent=message;}
 async function save(status){
  let date=$("date").value,shift=$("shift").value,sup=$("supervisor").value.trim();
  if(!date||!sup){$("saveMsg").textContent="Enter date and supervisor.";return}
@@ -425,7 +438,8 @@ async function save(status){
    handover=handover||existing.handover||"";
  }
  let legacyRemarks=[shiftRemarks,issues,pendingActions].filter(Boolean).join("\n\n");
- let obj={id:editId||key,date,shift,supervisor:sup,supervisorId:existing?.supervisorId||activeUser.uid,handover,coils,manpower,shiftRemarks,issues,pendingActions,remarks:legacyRemarks,status,updatedAt:new Date().toISOString()};
+ let nowIso=new Date().toISOString();
+ let obj={id:editId||key,date,shift,supervisor:sup,supervisorId:existing?.supervisorId||activeUser.uid,handover,coils,manpower,shiftRemarks,issues,pendingActions,remarks:legacyRemarks,status,updatedAt:nowIso,submittedAt:status==="Submitted"?(existing?.submittedAt||nowIso):(existing?.submittedAt||null)};
  try{await firestore.collection("reports").doc(obj.id).set(obj);editId=obj.id;await loadAll();if(status==="Submitted"){newReport("Report submitted successfully. You can continue entering another line for the same date and shift.",{date,shift,supervisor:sup});}else{$("saveMsg").innerHTML=`<span class="good">Draft saved on this computer.</span>`}}
  catch(e){$("saveMsg").textContent="Save error: "+e.message}
 }
@@ -436,9 +450,9 @@ async function loadAll(){
  history();dashboard();
 }
 function totals(r){let full=(r.coils||[]).reduce((s,x)=>s+n(x.c223)+n(x.c204)+n(x.c193)+n(x.c172),0),short=(r.coils||[]).reduce((s,x)=>s+n(x.shortCount),0);return {prod:(r.coils||[]).reduce((s,x)=>s+(x.produced!=null?n(x.produced):calcProduced(x)),0),rej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres),0),rejectedCoils:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCount),0),processRej:(r.coils||[]).reduce((s,x)=>s+n(x.processRejectedMetres),0),totalRej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres)+n(x.processRejectedMetres),0),full,short,coil:full+short};}
-function history(){let host=$("historyRows");host.innerHTML="";reports.forEach(r=>{let t=totals(r),tr=document.createElement("tr");tr.innerHTML=`<td>${esc(r.date)}</td><td>${esc(r.shift)}</td><td>${esc(r.supervisor)}</td><td>${t.prod.toFixed(1)}</td><td>${t.rejectedCoils}</td><td>${t.rej.toFixed(1)}</td><td>${t.processRej.toFixed(1)}</td><td><b>${t.totalRej.toFixed(1)}</b></td><td>${t.coil}</td><td><span class="pill ${r.status==="Submitted"?"run":"stop"}">${esc(r.status)}</span></td><td><button class="secondary small" onclick="openReport('${esc(r.id)}')">Edit</button>${activeUser?.role==="manager"?` <button class="danger small" onclick="deleteReport('${esc(r.id)}')">Delete</button>`:""}</td>`;host.appendChild(tr)});if(!reports.length)host.innerHTML='<tr><td colspan="11">No saved reports.</td></tr>';}
+function history(){let host=$("historyRows");host.innerHTML="";reports.forEach(r=>{let t=totals(r),tr=document.createElement("tr");tr.innerHTML=`<td>${esc(r.date)}</td><td>${esc(r.shift)}</td><td>${esc(r.supervisor)}</td><td>${r.submittedAt?new Date(r.submittedAt).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—"}</td><td>${t.prod.toFixed(1)}</td><td>${t.rejectedCoils}</td><td>${t.rej.toFixed(1)}</td><td>${t.processRej.toFixed(1)}</td><td><b>${t.totalRej.toFixed(1)}</b></td><td>${t.coil}</td><td><span class="pill ${r.status==="Submitted"?"run":"stop"}">${esc(r.status)}</span></td><td><button class="secondary small" onclick="openReport('${esc(r.id)}')">Edit</button>${activeUser?.role==="manager"?` <button class="danger small" onclick="deleteReport('${esc(r.id)}')">Delete</button>`:""}</td>`;host.appendChild(tr)});if(!reports.length)host.innerHTML='<tr><td colspan="12">No saved reports.</td></tr>';}
 async function deleteReport(id){if(activeUser?.role!=="manager"){alert("Only a Manager can delete reports.");return;}let r=reports.find(x=>x.id===id);if(!r)return;if(!confirm(`Delete the ${r.date} · ${r.shift} report for ${r.supervisor}? This cannot be undone.`))return;await firestore.collection("reports").doc(id).delete();await loadAll();history();}
-function openReport(id){let r=reports.find(x=>x.id===id);if(!r)return;editId=id;$("date").value=r.date;$("shift").value=r.shift;$("supervisor").value=r.supervisor;$("handover").value=r.handover||"";$("shiftRemarks").value=r.shiftRemarks??r.remarks??"";$("issues").value=r.issues||"";$("pendingActions").value=r.pendingActions||"";$("coils").innerHTML="";let savedCoils=r.coils||[];if(window.matchMedia("(max-width: 600px)").matches){LINES.forEach(line=>addCoil(savedCoils.find(x=>x.line===line)||{line}));}else{savedCoils.forEach(addCoil);}activeMobileLine=0;selectMobileLine(0);$("man").innerHTML="";(r.manpower||[]).forEach(addMan);tab("entry");}
+function openReport(id){let r=reports.find(x=>x.id===id);if(!r)return;editId=id;$("date").value=r.date;$("shift").value=r.shift;$("supervisor").value=r.supervisor;$("handover").value=r.handover||"";$("shiftRemarks").value=r.shiftRemarks??r.remarks??"";$("issues").value=r.issues||"";$("pendingActions").value=r.pendingActions||"";$("coils").innerHTML="";let savedCoils=r.coils||[];if(window.matchMedia("(max-width: 900px)").matches){LINES.forEach(line=>addCoil(savedCoils.find(x=>x.line===line)||{line}));}else{savedCoils.forEach(addCoil);}activeMobileLine=0;selectMobileLine(0);$("man").innerHTML="";(r.manpower||[]).forEach(addMan);tab("entry");}
 function dashboardToday(){$("dashboardDate").value=today();dashboard();}
 function dashboard(){let selected=$("dashboardDate").value||today();$("dashboardDate").value=selected;let arr=reports.filter(r=>r.date===selected);let coil=0,full=0,short=0,rej=0,processRej=0,rejectedCoils=0,abs=0;arr.forEach(r=>{let t=totals(r);coil+=t.coil;full+=t.full;short+=t.short;rej+=t.rej;processRej+=t.processRej;rejectedCoils+=t.rejectedCoils;abs+=(r.manpower||[]).reduce((s,x)=>s+n(x.absent),0)});$("dReports").textContent=arr.length;$("dFullCoils").textContent=full;$("dShortCoils").textContent=short;$("dCoils").textContent=coil;$("dRejectedCoils").textContent=rejectedCoils;$("dReject").textContent=rej.toFixed(1);$("dProcessReject").textContent=processRej.toFixed(1);$("dAbsent").textContent=abs;$("lineSummary").innerHTML=LINES.map(l=>{let c=arr.flatMap(r=>(r.coils||[]).filter(x=>x.line===l));let f=c.reduce((a,x)=>a+n(x.c223)+n(x.c204)+n(x.c193)+n(x.c172),0),sh=c.reduce((a,x)=>a+n(x.shortCount),0);return `<tr><td><b>${l}</b></td><td>${f}</td><td>${sh}</td><td>${f+sh}</td><td>${c.reduce((a,x)=>a+(x.produced!=null?n(x.produced):calcProduced(x)),0).toFixed(1)}</td><td>${c.reduce((a,x)=>a+n(x.rejectedCount),0)}</td><td>${c.reduce((a,x)=>a+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres),0).toFixed(1)}</td><td>${c.reduce((a,x)=>a+n(x.processRejectedMetres),0).toFixed(1)}</td></tr>`}).join("");let reasons={};arr.flatMap(r=>r.coils||[]).filter(x=>n(x.rejected)>0).forEach(x=>reasons[x.reason||"Not specified"]=(reasons[x.reason||"Not specified"]||0)+n(x.rejected));$("reasonSummary").innerHTML=Object.entries(reasons).map(([k,v])=>`<div class="spread statline"><span>${esc(k)}</span><b>${v.toFixed(1)} m</b></div>`).join("")||"No rejection data.";let m=arr.flatMap(r=>r.manpower||[]);$("manSummary").innerHTML=m.length?`Available <b>${m.reduce((s,x)=>s+n(x.available),0)}</b> · Absent <b>${m.reduce((s,x)=>s+n(x.absent),0)}</b> · OT headcount <b>${m.reduce((s,x)=>s+n(x.otCount),0)}</b>`:"No manpower data.";}
 function previousShift(date,shift){let d=new Date(date+"T12:00:00");if(shift==="1st"){d.setDate(d.getDate()-1);return {date:d.toISOString().slice(0,10),shift:"3rd"};}return {date,shift:shift==="2nd"?"1st":"2nd"};}
@@ -475,6 +489,28 @@ input,select,textarea,button{max-width:100%}
  .grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style id="mobile-line-tabs-final-fix">
+@media (max-width:900px){
+  .mobile-line-tools{display:block!important}
+  .mobile-line-selector{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .mobile-line-selector button{width:100%;min-width:0;min-height:44px}
+  #coils tr{display:none!important}
+  #coils tr.mobile-active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;gap:9px}
+  #coils tr.mobile-active td{display:block!important;grid-column:1/-1;width:100%;min-width:0}
+  #coils tr.mobile-active td:last-child{display:none!important}
+  #coils tr.mobile-active td input,
+  #coils tr.mobile-active td select{width:100%!important;max-width:100%;min-width:0}
+  #coilCard>.spread>button{display:none!important}
+  .coil-entry-list{overflow:visible!important}
+  #coilCard{width:100%;min-width:0}
+}
+@media (min-width:901px){
+  .mobile-line-tools{display:none!important}
+  #coils tr{display:grid}
+}
+</style>
+
 </body></html>`);w.document.close();w.focus();w.print();}
 
 function xml(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
@@ -484,6 +520,38 @@ function backup(){let data={app:"KECI Production Offline",version:1,users,report
 function download(data,name,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function restore(){ $("restoreFile").click();}
 function restoreFile(input){let f=input.files[0];if(!f)return;let rd=new FileReader();rd.onload=async()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.reports)||!Array.isArray(d.users))throw Error("Invalid backup file");if(!confirm(`Restore ${d.reports.length} reports and ${d.users.length} users? Existing records with matching IDs will be replaced.`))return;for(let u of d.users)await put("users",u);for(let r of d.reports)await put("reports",r);users=await all("users");await loadAll();alert("Backup restored.");}catch(e){alert("Restore failed: "+e.message)}input.value="";};rd.readAsText(f);}
+
+
+function openPasswordChange(){
+  $("passwordPanel").classList.remove("hidden");
+  $("passwordPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  $("currentPassword").focus();
+  $("passwordMsg").textContent="";
+}
+function closePasswordChange(){
+  $("passwordPanel").classList.add("hidden");
+  ["currentPassword","newOwnPassword","confirmOwnPassword"].forEach(id=>$(id).value="");
+  $("passwordMsg").textContent="";
+}
+async function changeOwnPassword(){
+  const current=$("currentPassword").value,next=$("newOwnPassword").value,confirmNext=$("confirmOwnPassword").value;
+  const msg=$("passwordMsg");
+  if(!current||!next||!confirmNext){msg.textContent="Please complete all password fields.";return;}
+  if(next.length<6){msg.textContent="New password must contain at least 6 characters.";return;}
+  if(next!==confirmNext){msg.textContent="New password and confirmation do not match.";return;}
+  if(next===current){msg.textContent="Choose a password different from your current password.";return;}
+  try{
+    const user=auth.currentUser;
+    if(!user)throw new Error("Please sign in again before changing your password.");
+    const credential=firebase.auth.EmailAuthProvider.credential(user.email,current);
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(next);
+    msg.textContent="Password updated successfully.";
+    ["currentPassword","newOwnPassword","confirmOwnPassword"].forEach(id=>$(id).value="");
+  }catch(e){
+    msg.textContent=e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Current password is incorrect.":e.code==="auth/weak-password"?"New password must contain at least 6 characters.":e.message||"Could not update password.";
+  }
+}
 
 async function addUser(){
  let name=$("newName").value.trim(),id=$("newLogin").value.trim().toLowerCase(),pw=$("newPassword").value,role=$("newRole").value;
@@ -510,13 +578,81 @@ async function addUser(){
 async function renderUsers(){
  const snap=await firestore.collection("users").get();
  users=snap.docs.map(d=>d.data()).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
- $("userRows").innerHTML=users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.id)}</td><td>${u.role==="manager"?"Manager":"Supervisor"}${u.disabled?" (Disabled)":""}</td><td>${u.uid===activeUser.uid?'<span class="muted">Current user</span>':`<button class="danger small" onclick="removeUser('${esc(u.uid)}')">${u.disabled?"Already disabled":"Disable"}</button>`}</td></tr>`).join("");
+ $("userRows").innerHTML=users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.id)}</td><td>${u.role==="manager"?"Manager":"Supervisor"} · <span class="pill ${u.disabled?"stop":"run"}">${u.disabled?"Disabled":"Enabled"}</span>${u.deleted?" · Deleted":""}</td><td>${u.uid===activeUser.uid?'<span class="muted">Current user</span>':`<button class="secondary small" onclick="editUser('${esc(u.uid)}')">Edit</button> <button class="secondary small" onclick="toggleUser('${esc(u.uid)}')">${u.disabled?"Enable":"Disable"}</button> <button class="secondary small" onclick="setUserPassword('${esc(u.uid)}')">Set password</button> <button class="danger small" onclick="deleteUser('${esc(u.uid)}')">Delete</button>`}</td></tr>`).join("");
 }
-async function removeUser(uid){
- if(activeUser?.role!=="manager"){alert("Only a Manager can disable users.");return;}
- if(!confirm("Disable this login? Existing reports will remain."))return;
- await firestore.collection("users").doc(uid).update({disabled:true,disabledAt:new Date().toISOString()});
- await renderUsers();
+async function editUser(uid){
+ if(activeUser?.role!=="manager"){alert("Only a Manager can edit users.");return;}
+ const user=users.find(u=>u.uid===uid);
+ if(!user){alert("User not found. Refresh the user list.");return;}
+ const nameInput=prompt("Edit user name:",user.name||"");
+ if(nameInput===null)return;
+ const name=nameInput.trim();
+ if(!name){alert("Name cannot be blank.");return;}
+ const roleInput=prompt("Enter role: manager or supervisor",user.role||"supervisor");
+ if(roleInput===null)return;
+ const role=roleInput.trim().toLowerCase();
+ if(!["manager","supervisor"].includes(role)){alert("Role must be manager or supervisor.");return;}
+ if(uid===activeUser.uid && role!=="manager"){alert("You cannot change your own Manager role.");return;}
+ try{
+   await firestore.collection("users").doc(uid).update({name,role,updatedAt:new Date().toISOString(),updatedBy:activeUser.uid});
+   await renderUsers();
+   alert("User details updated. The user should sign out and sign in again for role changes to take effect.");
+ }catch(e){alert(firebaseError(e));}
+}
+
+async function toggleUser(uid){
+ if(activeUser?.role!=="manager"){alert("Only a Manager can enable or disable users.");return;}
+ if(uid===activeUser.uid){alert("You cannot disable your own account.");return;}
+ const user=users.find(u=>u.uid===uid);if(!user)return;
+ const disabling=!user.disabled;
+ if(!confirm(`${disabling?"Disable":"Enable"} ${user.name} (${user.id})? ${disabling?"They will no longer be able to sign in.":"They will be able to sign in again."}`))return;
+ try{
+   await firestore.collection("users").doc(uid).update({disabled:disabling,deleted:false,disabledAt:disabling?new Date().toISOString():null,updatedAt:new Date().toISOString(),updatedBy:activeUser.uid});
+   await renderUsers();
+   alert(`User ${disabling?"disabled":"enabled"} successfully.`);
+ }catch(e){alert(firebaseError(e));}
+}
+async function setUserPassword(uid){
+ if(activeUser?.role!=="manager"){alert("Only a Manager can set another user's password.");return;}
+ const user=users.find(u=>u.uid===uid);if(!user)return;
+ const password=prompt(`Enter a new password for ${user.name} (${user.id}). Minimum 6 characters:`);
+ if(password===null)return;
+ if(password.length<6){alert("Password must contain at least 6 characters.");return;}
+ const confirmPassword=prompt("Re-enter the new password to confirm:");
+ if(confirmPassword===null)return;
+ if(password!==confirmPassword){alert("Passwords do not match.");return;}
+ try{
+   if(!firebase.functions)throw new Error("Firebase Functions SDK is not loaded. Please update the app files.");
+   const setPassword=firebase.functions().httpsCallable("adminSetUserPassword");
+   await setPassword({uid,password});
+   alert(`Password updated for ${user.name}. Share the new password securely.`);
+ }catch(e){
+   const msg=e.code==="functions/not-found"?"Password service is not deployed yet. Deploy the adminSetUserPassword Cloud Function supplied with this app update.":(e.message||"Could not update password.");
+   alert(msg);
+ }
+}
+
+async function deleteUser(uid){
+ if(activeUser?.role!=="manager"){alert("Only a Manager can delete users.");return;}
+ if(uid===activeUser.uid){alert("You cannot delete the account you are currently using.");return;}
+ const user=users.find(u=>u.uid===uid);
+ if(!user){alert("User not found. Refresh the user list.");return;}
+ if(user.disabled){alert("This user is already disabled.");return;}
+ const ok=confirm(`Remove ${user.name} (${user.id}) from KECI access? Their saved reports will be retained. The account will be marked deleted and blocked from signing in.`);
+ if(!ok)return;
+ try{
+   // Soft-delete the profile rather than deleting the Firestore document.
+   // This uses the same permitted update path as the previous Disable action.
+   await firestore.collection("users").doc(uid).update({
+     disabled:true,
+     deleted:true,
+     disabledAt:new Date().toISOString(),
+     deletedAt:new Date().toISOString(),
+     deletedBy:activeUser.uid
+   });
+   await renderUsers();
+   alert("User removed from KECI access. Their reports are retained. The Firebase Authentication identity still exists; permanent Auth deletion requires an administrator-side Cloud Function or Firebase Console.");
+ }catch(e){alert(firebaseError(e));}
 }
 $("dashboardDate").value=today();init().catch(e=>{document.body.innerHTML="<p style='padding:30px'>Could not initialise KECI app: "+esc(e.message)+"</p>";});
 </script>
@@ -551,4 +687,26 @@ input,select,textarea,button{max-width:100%}
  .grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style id="mobile-line-tabs-final-fix">
+@media (max-width:900px){
+  .mobile-line-tools{display:block!important}
+  .mobile-line-selector{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .mobile-line-selector button{width:100%;min-width:0;min-height:44px}
+  #coils tr{display:none!important}
+  #coils tr.mobile-active{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;gap:9px}
+  #coils tr.mobile-active td{display:block!important;grid-column:1/-1;width:100%;min-width:0}
+  #coils tr.mobile-active td:last-child{display:none!important}
+  #coils tr.mobile-active td input,
+  #coils tr.mobile-active td select{width:100%!important;max-width:100%;min-width:0}
+  #coilCard>.spread>button{display:none!important}
+  .coil-entry-list{overflow:visible!important}
+  #coilCard{width:100%;min-width:0}
+}
+@media (min-width:901px){
+  .mobile-line-tools{display:none!important}
+  #coils tr{display:grid}
+}
+</style>
+
 </body></html>
