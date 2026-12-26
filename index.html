@@ -258,7 +258,7 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 </style>
 
 </head><body>
-<header class="top"><div><div class="brand">KECI Production Reporting</div><div class="sub">OFFLINE SUPERVISOR SHIFT REPORTING · L-1 TO L-8</div></div><div class="row"><span id="clock" class="muted" style="color:#fff;font-weight:700;min-width:190px;text-align:right"></span><span id="who" class="muted" style="color:#dce7f5"></span><button id="changePasswordBtn" class="secondary small hidden" onclick="openPasswordChange()">Change password</button><button id="logout" class="secondary small hidden" onclick="signOut()">Sign out</button></div></header>
+<header class="top"><div><div class="brand">KECI Production Reporting</div><div class="sub">REAL-TIME CLOUD REPORTING · L-1 TO L-8</div></div><div class="row"><span id="syncStatus" class="pill stop" style="color:#fff">Connecting…</span><span id="clock" class="muted" style="color:#fff;font-weight:700;min-width:190px;text-align:right"></span><span id="who" class="muted" style="color:#dce7f5"></span><button id="changePasswordBtn" class="secondary small hidden" onclick="openPasswordChange()">Change password</button><button id="logout" class="secondary small hidden" onclick="signOut()">Sign out</button></div></header>
 
 <section id="login" class="login wrap hidden"><div class="card"><h1>Manager / Supervisor Login</h1><p class="muted">Sign in with your shared Supervisor ID and password. Internet is required.</p><div class="field"><label>Login ID</label><input id="loginUser" autocomplete="username"></div><div class="field" style="margin-top:10px"><label>Password / PIN</label><input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()"></div><button class="primary" style="width:100%;margin-top:15px" onclick="signIn()">Sign in</button><div id="loginMsg" class="muted"></div></div></section>
 <main id="main" class="wrap hidden">
@@ -285,8 +285,8 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 <div class="card"><h2>Line-wise summary</h2><div class="tablewrap"><table><thead><tr><th>Line</th><th>Full coils (Nos.)</th><th>Short coils (Nos.)</th><th>Total coils (Nos.)</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th></tr></thead><tbody id="lineSummary"></tbody></table></div></div><div class="card"><h2>Rejection reason analysis</h2><div id="reasonSummary" class="muted">No rejection data.</div></div><div class="card"><h2>Manpower summary</h2><div id="manSummary" class="muted">No manpower data.</div></div></section>
 <section id="handoverReport" class="hidden"><div class="card"><div class="spread"><div><h2>Previous Shift Handover</h2><p class="muted">View the previous shift report for the selected incoming shift. Only submitted reports are shown.</p></div><button class="secondary" onclick="printHandover()">Print handover</button></div><div class="grid"><div class="field"><label>Incoming shift date</label><input id="handoverDate" type="date" onchange="renderHandover()"></div><div class="field"><label>Incoming shift</label><select id="handoverShift" onchange="renderHandover()"><option>1st</option><option>2nd</option><option>3rd</option></select></div></div><div id="handoverContent" style="margin-top:14px"><div class="note">Select the incoming shift to view the previous shift handover.</div></div></div></section>
 <section id="history" class="hidden"><div class="card"><div class="spread"><h2>Saved shift reports</h2><div class="row"><button class="primary" onclick="exportExcel()">Export Excel workbook</button><button class="secondary" onclick="backup()">Download JSON backup</button><button class="secondary" onclick="restore()">Restore JSON</button></div></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Supervisor</th><th>Submitted at</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Total rejection (m)</th><th>Coils</th><th>Status</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Excel export contains three worksheets: Shift Summary, Coil & Rejection, and Manpower.</p><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFile(this)"></div></section>
-<section id="users" class="hidden"><div class="card"><h2>Supervisor login management</h2><p class="muted">Managers can create, edit, enable or disable Manager and Supervisor accounts, and set a new password. Disabled users cannot sign in. Existing reports are retained.</p><div class="grid3"><div class="field"><label>Supervisor name</label><input id="newName"></div><div class="field"><label>Login ID</label><input id="newLogin"></div><div class="field"><label>Password / PIN</label><input id="newPassword" type="password"></div><div class="field"><label>Role</label><select id="newRole"><option value="supervisor">Supervisor</option><option value="manager">Manager</option></select></div></div><div class="section-actions"><button class="primary" onclick="addUser()">Add user</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role / Status</th><th>Actions</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="note">Local browser storage is not a secure enterprise identity system. Protect the Windows user account and keep regular JSON backups.</div></div></section>
-<div id="mobileEntryNav" class="mobile-entry-nav" aria-label="Daily report navigation"><button type="button" onclick="jumpTo('shiftCard')"><span>1</span>Shift</button><button type="button" onclick="jumpTo('coilCard')"><span>2</span>Lines</button><button type="button" onclick="jumpTo('manpowerCard')"><span>3</span>Manpower</button><button type="button" onclick="jumpTo('remarksCard')"><span>4</span>Remarks</button><button type="button" class="mobile-submit" onclick="save('Submitted')">Submit</button></div></main><div class="foot">KECI Production Supervisor Reporting · Offline local database · Data remains in this browser profile</div>
+<section id="users" class="hidden"><div class="card"><h2>Supervisor login management</h2><p class="muted">Managers can create, edit, enable or disable Manager and Supervisor accounts, and set a new password. Disabled users cannot sign in. Existing reports are retained.</p><div class="grid3"><div class="field"><label>Supervisor name</label><input id="newName"></div><div class="field"><label>Login ID</label><input id="newLogin"></div><div class="field"><label>Password / PIN</label><input id="newPassword" type="password"></div><div class="field"><label>Role</label><select id="newRole"><option value="supervisor">Supervisor</option><option value="manager">Manager</option></select></div></div><div class="section-actions"><button class="primary" onclick="addUser()">Add user</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role / Status</th><th>Actions</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="note">User profiles are stored in Firebase Authentication and Firestore. Only Managers can manage accounts.</div></div></section>
+<div id="mobileEntryNav" class="mobile-entry-nav" aria-label="Daily report navigation"><button type="button" onclick="jumpTo('shiftCard')"><span>1</span>Shift</button><button type="button" onclick="jumpTo('coilCard')"><span>2</span>Lines</button><button type="button" onclick="jumpTo('manpowerCard')"><span>3</span>Manpower</button><button type="button" onclick="jumpTo('remarksCard')"><span>4</span>Remarks</button><button type="button" class="mobile-submit" onclick="save('Submitted')">Submit</button></div></main><div class="foot">KECI Production Supervisor Reporting · Firebase cloud database · Live updates across signed-in devices</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -303,6 +303,8 @@ const firebaseConfig = {
   measurementId: "G-72VWD1FSGG"
 };
 let fbApp, auth, firestore;
+let unsubscribeReports=null, unsubscribeUsers=null;
+function setSyncStatus(label,online){const el=$("syncStatus");if(!el)return;el.textContent=label;el.className="pill "+(online?"run":"stop");}
 function loginEmail(id){return id.toLowerCase().trim()+"@keci-report.app";}
 function initFirebase(){
   fbApp=firebase.initializeApp(firebaseConfig);
@@ -337,8 +339,23 @@ async function init(){
   await openDB();
   initFirebase();
   startClock();
-  show("login");
-  $("loginUser").focus();
+  // Keep the Firebase session on this device and restore it automatically on next visit.
+  try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch(e) { console.warn("Could not set persistent login:",e); }
+  await new Promise(resolve=>{
+    let firstAuthState=true;
+    auth.onAuthStateChanged(async user=>{
+      if(!firstAuthState)return;
+      firstAuthState=false;
+      if(user){
+        try{
+          const profile=await cloudProfile(user.uid);
+          if(profile&&!profile.disabled){activeUser=profile;await afterLogin();}
+          else {await auth.signOut();show("login");$("loginUser").focus();}
+        }catch(e){console.error("Session restore failed:",e);show("login");$("loginMsg").textContent="Could not restore your login. Please sign in again.";}
+      }else{show("login");$("loginUser").focus();}
+      resolve();
+    },err=>{console.error("Authentication state error:",err);show("login");resolve();});
+  });
 }
 function startClock(){const update=()=>{const d=new Date();$("clock").textContent=d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+" · "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});};update();setInterval(update,1000);}
 async function createFirstUser(){
@@ -392,11 +409,42 @@ async function afterLogin(){
   $("logout").classList.remove("hidden");
   $("changePasswordBtn").classList.remove("hidden");
   $("welcome").textContent="Welcome, "+activeUser.name+" · "+(activeUser.role==="manager"?"Manager":"Supervisor");
-  show("main");applyRoleAccess();newReport();await loadAll();
+  show("main");applyRoleAccess();newReport();await startRealtimeSync();
 }
-async function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("changePasswordBtn").classList.add("hidden");$("loginPass").value="";if(auth)await auth.signOut();show("login");}
+function startRealtimeSync(){
+  if(unsubscribeReports){unsubscribeReports();unsubscribeReports=null;}
+  if(unsubscribeUsers){unsubscribeUsers();unsubscribeUsers=null;}
+  setSyncStatus("Connecting…",false);
+  return new Promise((resolve,reject)=>{
+    let first=true;
+    unsubscribeReports=firestore.collection("reports").onSnapshot({includeMetadataChanges:true},snap=>{
+      reports=snap.docs.map(d=>({...d.data(),id:d.id}));
+      reports.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(a.shift||"").localeCompare(b.shift||""));
+      setSyncStatus(snap.metadata.fromCache?"Offline cache":"Live sync",!snap.metadata.fromCache);
+      history();dashboard();
+      if($("handoverReport")&&!$("handoverReport").classList.contains("hidden"))renderHandover();
+      if(first){first=false;resolve();}
+    },err=>{setSyncStatus("Sync error",false);console.error("Reports listener:",err);if(first){first=false;reject(err);}});
+    if(activeUser?.role==="manager"){
+      unsubscribeUsers=firestore.collection("users").onSnapshot(snap=>{
+        users=snap.docs.map(d=>d.data()).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+        if($("users")&&!$("users").classList.contains("hidden"))renderUsers();
+      },err=>console.error("Users listener:",err));
+    }
+  });
+}
+async function loadAll(){
+  const snap=await firestore.collection("reports").get();
+  reports=snap.docs.map(d=>({...d.data(),id:d.id}));
+  reports.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(a.shift||"").localeCompare(b.shift||""));
+  history();dashboard();
+}
+async function signOut(){
+  if(unsubscribeReports){unsubscribeReports();unsubscribeReports=null;}
+  if(unsubscribeUsers){unsubscribeUsers();unsubscribeUsers=null;}
+  activeUser=null;reports=[];users=[];$("who").textContent="";$("logout").classList.add("hidden");$("changePasswordBtn").classList.add("hidden");$("loginPass").value="";setSyncStatus("Signed out",false);if(auth)await auth.signOut();show("login");
+}
 function applyRoleAccess(){const manager=activeUser?.role==="manager";document.querySelectorAll(".tabs .tab").forEach(b=>{const t=b.dataset.tab;b.classList.toggle("hidden",!manager&&(t==="dashboard"||t==="users"));});}
-function signOut(){activeUser=null;$("who").textContent="";$("logout").classList.add("hidden");$("changePasswordBtn").classList.add("hidden");$("loginPass").value="";show("login");}
 function tab(t){if(activeUser?.role!=="manager"&&(t==="dashboard"||t==="users"))t="entry";["entry","dashboard","handoverReport","history","users"].forEach(x=>{$(x).classList.toggle("hidden",x!==t);document.querySelector(`[data-tab=${x}]`).classList.toggle("active",x===t)});$("mobileEntryNav").style.display=t==="entry"?"":"none";if(t==="dashboard")dashboard();if(t==="handoverReport"){$("handoverDate").value=$("handoverDate").value||today();renderHandover();}if(t==="history")history();if(t==="users")renderUsers();}
 function calcProduced(v){return n(v.c223)*223.5+n(v.c204)*204+n(v.c193)*193+n(v.c172)*172+n(v.shortMetres);}
 function addCoil(v={}){let used=[...$("coils").querySelectorAll('[data-k=line]')].map(x=>x.value);if(!v.line){let next=LINES.find(x=>!used.includes(x));if(!next){alert("All 8 production lines are already added.");return;}v={...v,line:next};}let tr=document.createElement("tr");let count=(k)=>n(v[k]);const cell=(label,html)=>`<td data-label="${label}">${html}</td>`;tr.innerHTML=cell("Line",`<select data-k="line">${LINES.map(x=>`<option ${v.line===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("223.5 m coils (Nos.)",`<input data-k="c223" type="number" min="0" step="1" value="${count("c223")}">`)+cell("204 m coils (Nos.)",`<input data-k="c204" type="number" min="0" step="1" value="${count("c204")}">`)+cell("193 m coils (Nos.)",`<input data-k="c193" type="number" min="0" step="1" value="${count("c193")}">`)+cell("172 m coils (Nos.)",`<input data-k="c172" type="number" min="0" step="1" value="${count("c172")}">`)+cell("Short coils (Nos.)",`<input data-k="shortCount" type="number" min="0" step="1" value="${count("shortCount")}">`)+cell("Short coil metres (m)",`<input data-k="shortMetres" type="number" min="0" step=".1" value="${v.shortMetres??0}">`)+cell("Total produced (m)",`<input data-k="produced" type="number" readonly value="${calcProduced(v).toFixed(1)}" style="background:#f0f4f9;font-weight:700">`)+cell("Rejected coils (Nos.)",`<input data-k="rejectedCount" type="number" min="0" step="1" value="${v.rejectedCount??0}">`)+cell("Rejected coil metres (m)",`<input data-k="rejected" type="number" min="0" step=".1" value="${v.rejectedCoilMetres??v.rejected??v.rejectedMetres??0}">`)+cell("Process rejection (m)",`<input data-k="processRejectedMetres" type="number" min="0" step=".1" value="${v.processRejectedMetres??0}" placeholder="Process rejection m">`)+cell("Rejection reason",`<select data-k="reason"><option value="">Select</option>${["Dry spot","Resin rich","Void / porosity","Delamination","Surface defect","Dimensional issue","Fibre exposure","Tow break","Other"].map(x=>`<option ${v.reason===x?"selected":""}>${x}</option>`).join("")}</select>`)+cell("Defect details",`<input data-k="detail" value="${esc(v.detail||"")}" placeholder="Defect details">`)+cell("Action",`<button class="danger small" onclick="removeCoil(this)">Remove</button>`);$("coils").appendChild(tr);tr.querySelectorAll('input[type=number]:not([readonly])').forEach(el=>el.addEventListener('input',()=>{let values=Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(x=>[x.dataset.k,x.value]));tr.querySelector('[data-k=produced]').value=calcProduced(values).toFixed(1);refreshMobileLines();}));tr.querySelectorAll('input:not([type=number]),select').forEach(el=>el.addEventListener('input',refreshMobileLines));tr.querySelectorAll('select').forEach(el=>el.addEventListener('change',refreshMobileLines));refreshMobileLines();}
@@ -440,14 +488,28 @@ async function save(status){
  let legacyRemarks=[shiftRemarks,issues,pendingActions].filter(Boolean).join("\n\n");
  let nowIso=new Date().toISOString();
  let obj={id:editId||key,date,shift,supervisor:sup,supervisorId:existing?.supervisorId||activeUser.uid,handover,coils,manpower,shiftRemarks,issues,pendingActions,remarks:legacyRemarks,status,updatedAt:nowIso,submittedAt:status==="Submitted"?(existing?.submittedAt||nowIso):(existing?.submittedAt||null)};
- try{await firestore.collection("reports").doc(obj.id).set(obj);editId=obj.id;await loadAll();if(status==="Submitted"){newReport("Report submitted successfully. You can continue entering another line for the same date and shift.",{date,shift,supervisor:sup});}else{$("saveMsg").innerHTML=`<span class="good">Draft saved on this computer.</span>`}}
- catch(e){$("saveMsg").textContent="Save error: "+e.message}
-}
-async function loadAll(){
- const snap=await firestore.collection("reports").get();
- reports=snap.docs.map(d=>({...d.data(),id:d.id}));
- reports.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(a.shift||"").localeCompare(b.shift||""));
- history();dashboard();
+ try{
+   const ref=firestore.collection("reports").doc(obj.id);
+   await firestore.runTransaction(async tx=>{
+     const snap=await tx.get(ref),latest=snap.exists?snap.data():{};
+     const mergedByLine=new Map((latest.coils||[]).map(x=>[x.line,x]));
+     // Merge only lines entered on this device into the latest cloud version. This prevents
+     // two supervisors/devices saving different lines at the same time from overwriting each other.
+     enteredCoils.forEach(x=>mergedByLine.set(x.line,x));
+     const mergedCoils=[...mergedByLine.values()].sort((a,b)=>LINES.indexOf(a.line)-LINES.indexOf(b.line));
+     const finalManpower=enteredManpower.length?enteredManpower:(latest.manpower||[]);
+     const finalRemarks=shiftRemarks||latest.shiftRemarks||"";
+     const finalIssues=issues||latest.issues||"";
+     const finalPending=pendingActions||latest.pendingActions||"";
+     const finalHandover=handover||latest.handover||"";
+     const finalStatus=status==="Submitted"||latest.status==="Submitted"?"Submitted":"Draft";
+     const now=new Date().toISOString();
+     tx.set(ref,{...latest,...obj,coils:mergedCoils,manpower:finalManpower,shiftRemarks:finalRemarks,issues:finalIssues,pendingActions:finalPending,handover:finalHandover,remarks:[finalRemarks,finalIssues,finalPending].filter(Boolean).join("\n\n"),status:finalStatus,updatedAt:now,submittedAt:finalStatus==="Submitted"?(latest.submittedAt||obj.submittedAt||now):null},{merge:true});
+   });
+   editId=obj.id;
+   if(status==="Submitted"){newReport("Report submitted successfully. Other signed-in users will see the update automatically.",{date,shift,supervisor:sup});}
+   else{$("saveMsg").innerHTML=`<span class="good">Draft saved to cloud. Live sync is active.</span>`}
+ }catch(e){$("saveMsg").textContent="Save error: "+e.message}
 }
 function totals(r){let full=(r.coils||[]).reduce((s,x)=>s+n(x.c223)+n(x.c204)+n(x.c193)+n(x.c172),0),short=(r.coils||[]).reduce((s,x)=>s+n(x.shortCount),0);return {prod:(r.coils||[]).reduce((s,x)=>s+(x.produced!=null?n(x.produced):calcProduced(x)),0),rej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres),0),rejectedCoils:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCount),0),processRej:(r.coils||[]).reduce((s,x)=>s+n(x.processRejectedMetres),0),totalRej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres)+n(x.processRejectedMetres),0),full,short,coil:full+short};}
 function history(){let host=$("historyRows");host.innerHTML="";reports.forEach(r=>{let t=totals(r),tr=document.createElement("tr");tr.innerHTML=`<td>${esc(r.date)}</td><td>${esc(r.shift)}</td><td>${esc(r.supervisor)}</td><td>${r.submittedAt?new Date(r.submittedAt).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—"}</td><td>${t.prod.toFixed(1)}</td><td>${t.rejectedCoils}</td><td>${t.rej.toFixed(1)}</td><td>${t.processRej.toFixed(1)}</td><td><b>${t.totalRej.toFixed(1)}</b></td><td>${t.coil}</td><td><span class="pill ${r.status==="Submitted"?"run":"stop"}">${esc(r.status)}</span></td><td><button class="secondary small" onclick="openReport('${esc(r.id)}')">Edit</button>${activeUser?.role==="manager"?` <button class="danger small" onclick="deleteReport('${esc(r.id)}')">Delete</button>`:""}</td>`;host.appendChild(tr)});if(!reports.length)host.innerHTML='<tr><td colspan="12">No saved reports.</td></tr>';}
@@ -576,8 +638,6 @@ async function addUser(){
  }
 }
 async function renderUsers(){
- const snap=await firestore.collection("users").get();
- users=snap.docs.map(d=>d.data()).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
  $("userRows").innerHTML=users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.id)}</td><td>${u.role==="manager"?"Manager":"Supervisor"} · <span class="pill ${u.disabled?"stop":"run"}">${u.disabled?"Disabled":"Enabled"}</span>${u.deleted?" · Deleted":""}</td><td>${u.uid===activeUser.uid?'<span class="muted">Current user</span>':`<button class="secondary small" onclick="editUser('${esc(u.uid)}')">Edit</button> <button class="secondary small" onclick="toggleUser('${esc(u.uid)}')">${u.disabled?"Enable":"Disable"}</button> <button class="secondary small" onclick="setUserPassword('${esc(u.uid)}')">Set password</button> <button class="danger small" onclick="deleteUser('${esc(u.uid)}')">Delete</button>`}</td></tr>`).join("");
 }
 async function editUser(uid){
