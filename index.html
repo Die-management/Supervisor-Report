@@ -7,6 +7,26 @@
 /* Rejection percentage emphasis; retain the original reports/export table and mobile layout. */
 #history .rejection-rate{font-weight:750;color:#b33a27}
 
+
+/* Compact report columns with short Rej headings. */
+#history .tablewrap table{width:100%;min-width:1000px;table-layout:fixed}
+#history .tablewrap th,#history .tablewrap td{padding:7px 6px;font-size:11px;line-height:1.2;vertical-align:middle}
+#history .tablewrap th{white-space:normal;overflow-wrap:anywhere}
+#history .tablewrap td{white-space:nowrap}
+#history .tablewrap th:nth-child(1),#history .tablewrap td:nth-child(1){width:76px}
+#history .tablewrap th:nth-child(2),#history .tablewrap td:nth-child(2){width:48px}
+#history .tablewrap th:nth-child(3),#history .tablewrap td:nth-child(3){width:100px}
+#history .tablewrap th:nth-child(4),#history .tablewrap td:nth-child(4){width:125px}
+#history .tablewrap th:nth-child(5),#history .tablewrap td:nth-child(5){width:72px}
+#history .tablewrap th:nth-child(6),#history .tablewrap td:nth-child(6){width:65px}
+#history .tablewrap th:nth-child(7),#history .tablewrap td:nth-child(7),#history .tablewrap th:nth-child(8),#history .tablewrap td:nth-child(8),#history .tablewrap th:nth-child(9),#history .tablewrap td:nth-child(9){width:78px}
+#history .tablewrap th:nth-child(10),#history .tablewrap td:nth-child(10){width:58px}
+#history .tablewrap th:nth-child(11),#history .tablewrap td:nth-child(11){width:48px}
+#history .tablewrap th:nth-child(12),#history .tablewrap td:nth-child(12){width:68px}
+#history .tablewrap th:nth-child(13),#history .tablewrap td:nth-child(13){width:100px}
+#history .history-actions{white-space:nowrap;min-width:100px}
+#history .history-actions button{font-size:10px;padding:4px 6px;min-height:24px}
+@media(max-width:600px){#history .tablewrap th,#history .tablewrap td{font-size:10px;padding:6px 5px}}
 </style>
 <style id="responsive-ui-refresh">
 :root{--navy:#102a43;--blue:#1769e0;--bg:#f3f6fb;--ink:#172b4d;--muted:#64748b;--line:#dbe4ef;--green:#13834b;--red:#b8323b;--amber:#a76508}
@@ -288,7 +308,7 @@ th{background:linear-gradient(180deg,#e5f0f4,#d8e7ec);color:#17495b}
 <section id="dashboard" class="hidden"><div class="card"><div class="spread"><h2>Production dashboard</h2><div class="row"><button class="secondary small" onclick="dashboardToday()">Today</button><label class="muted">Select date <input id="dashboardDate" type="date" onchange="dashboard()"></label></div></div><div class="kpis"><div class="kpi"><b id="dReports">0</b><span>Shift reports</span></div><div class="kpi"><b id="dFullCoils">0</b><span>Full coils</span></div><div class="kpi"><b id="dShortCoils">0</b><span>Short coils</span></div><div class="kpi"><b id="dCoils">0</b><span>Total coils produced</span></div><div class="kpi"><b id="dRejectedCoils">0</b><span>Rejected coils</span></div><div class="kpi"><b id="dReject">0</b><span>Rejected coil metres</span></div><div class="kpi"><b id="dProcessReject">0</b><span>Process rejection (m)</span></div><div class="kpi"><b id="dAbsent">0</b><span>Absent headcount</span></div></div></div>
 <div class="card"><h2>Line-wise summary</h2><div class="tablewrap"><table><thead><tr><th>Line</th><th>Full coils (Nos.)</th><th>Short coils (Nos.)</th><th>Total coils (Nos.)</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th></tr></thead><tbody id="lineSummary"></tbody></table></div></div><div class="card"><h2>Rejection reason analysis</h2><div id="reasonSummary" class="muted">No rejection data.</div></div><div class="card"><h2>Manpower summary</h2><div id="manSummary" class="muted">No manpower data.</div></div></section>
 <section id="handoverReport" class="hidden"><div class="card"><div class="spread"><div><h2>Previous Shift Handover</h2><p class="muted">View the previous shift report for the selected incoming shift. Only submitted reports are shown.</p></div><button class="secondary" onclick="printHandover()">Print handover</button></div><div class="grid"><div class="field"><label>Incoming shift date</label><input id="handoverDate" type="date" onchange="renderHandover()"></div><div class="field"><label>Incoming shift</label><select id="handoverShift" onchange="renderHandover()"><option>1st</option><option>2nd</option><option>3rd</option></select></div></div><div id="handoverContent" style="margin-top:14px"><div class="note">Select the incoming shift to view the previous shift handover.</div></div></div></section>
-<section id="history" class="hidden"><div class="card"><div class="spread"><h2>Saved shift reports</h2><div class="row"><button class="primary" onclick="exportExcel()">Export Excel workbook</button><button class="secondary" onclick="backup()">Download JSON backup</button><button class="secondary" onclick="restore()">Restore JSON</button></div></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Supervisor</th><th>Submitted at</th><th>Produced (m)</th><th>Rejected coils (Nos.)</th><th>Rejected coil metres (m)</th><th>Process rejection (m)</th><th>Total rejection (m)</th><th>Rejection (%)</th><th>Coils</th><th>Status</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Rejection % = Total rejection metres ÷ (Good produced metres + Total rejection metres) × 100. Produced metres are treated as good metres. Excel export contains three worksheets: Shift Summary, Coil & Rejection, and Manpower.</p><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFile(this)"></div></section>
+<section id="history" class="hidden"><div class="card"><div class="spread"><h2>Saved shift reports</h2><div class="row"><button class="primary" onclick="exportExcel()">Export Excel workbook</button><button class="secondary" onclick="backup()">Download JSON backup</button><button class="secondary" onclick="restore()">Restore JSON</button></div></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Shift</th><th>Supervisor</th><th>Submitted at</th><th>Produced (m)</th><th>Rej coils</th><th>Rej coil (m)</th><th>Process Rej (m)</th><th>Total Rej (m)</th><th>Rej (%)</th><th>Coils</th><th>Status</th><th>Action</th></tr></thead><tbody id="historyRows"></tbody></table></div><p class="muted">Rejection % = Total rejection metres ÷ (Good produced metres + Total rejection metres) × 100. Produced metres are treated as good metres. Excel export contains three worksheets: Shift Summary, Coil & Rejection, and Manpower.</p><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreFile(this)"></div></section>
 <section id="users" class="hidden"><div class="card"><h2>Supervisor login management</h2><p class="muted">Managers can create, edit, enable or disable Manager and Supervisor accounts, and set a new password. Disabled users cannot sign in. Existing reports are retained.</p><div class="grid3"><div class="field"><label>Supervisor name</label><input id="newName"></div><div class="field"><label>Login ID</label><input id="newLogin"></div><div class="field"><label>Password / PIN</label><input id="newPassword" type="password"></div><div class="field"><label>Role</label><select id="newRole"><option value="supervisor">Supervisor</option><option value="manager">Manager</option></select></div></div><div class="section-actions"><button class="primary" onclick="addUser()">Add user</button></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Login ID</th><th>Role / Status</th><th>Actions</th></tr></thead><tbody id="userRows"></tbody></table></div><div class="note">User profiles are stored in Firebase Authentication and Firestore. Only Managers can manage accounts.</div></div></section>
 <div id="mobileEntryNav" class="mobile-entry-nav" aria-label="Daily report navigation"><button type="button" onclick="jumpTo('shiftCard')"><span>1</span>Shift</button><button type="button" onclick="jumpTo('coilCard')"><span>2</span>Lines</button><button type="button" onclick="jumpTo('manpowerCard')"><span>3</span>Manpower</button><button type="button" onclick="jumpTo('remarksCard')"><span>4</span>Remarks</button><button type="button" class="mobile-submit" onclick="save('Submitted')">Submit</button></div></main><div class="foot">KECI Production Supervisor Reporting · Firebase cloud database · Live updates across signed-in devices</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -516,7 +536,9 @@ async function save(status){
  }catch(e){$("saveMsg").textContent="Save error: "+e.message}
 }
 function totals(r){let full=(r.coils||[]).reduce((s,x)=>s+n(x.c223)+n(x.c204)+n(x.c193)+n(x.c172),0),short=(r.coils||[]).reduce((s,x)=>s+n(x.shortCount),0);return {prod:(r.coils||[]).reduce((s,x)=>s+(x.produced!=null?n(x.produced):calcProduced(x)),0),rej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres),0),rejectedCoils:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCount),0),processRej:(r.coils||[]).reduce((s,x)=>s+n(x.processRejectedMetres),0),totalRej:(r.coils||[]).reduce((s,x)=>s+n(x.rejectedCoilMetres??x.rejected??x.rejectedMetres)+n(x.processRejectedMetres),0),full,short,coil:full+short};}
-function history(){let host=$("historyRows");host.innerHTML="";reports.forEach(r=>{let t=totals(r),tr=document.createElement("tr"),pct=(t.prod+t.totalRej)>0?(t.totalRej/(t.prod+t.totalRej)*100).toFixed(2):"0.00";tr.innerHTML=`<td data-label="Date">${esc(r.date)}</td><td data-label="Shift">${esc(r.shift)}</td><td data-label="Supervisor">${esc(r.supervisor)}</td><td data-label="Submitted at">${r.submittedAt?new Date(r.submittedAt).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—"}</td><td data-label="Good production (m)">${t.prod.toFixed(1)}</td><td data-label="Rejected coils">${t.rejectedCoils}</td><td data-label="Rejected coil (m)">${t.rej.toFixed(1)}</td><td data-label="Process rejection (m)">${t.processRej.toFixed(1)}</td><td data-label="Total rejection (m)"><b>${t.totalRej.toFixed(1)}</b></td><td data-label="Rejection (%)"><b class="rejection-rate">${pct}%</b></td><td data-label="Coils">${t.coil}</td><td data-label="Status"><span class="pill ${r.status==="Submitted"?"run":"stop"}">${esc(r.status)}</span></td><td data-label="Action" class="history-actions"><button class="secondary small" onclick="openReport('${esc(r.id)}')">Edit</button>${activeUser?.role==="manager"?` <button class="danger small" onclick="deleteReport('${esc(r.id)}')">Delete</button>`:""}</td>`;host.appendChild(tr)});if(!reports.length)host.innerHTML='<tr><td colspan="13">No saved reports.</td></tr>';}
+function formatShortDate(value){if(!value)return "—";let d;if(/^\d{4}-\d{2}-\d{2}$/.test(String(value))){const [y,m,day]=String(value).split("-").map(Number);d=new Date(y,m-1,day,12);}else{d=new Date(value);}if(Number.isNaN(d.getTime()))return String(value);return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"}).replace(/ /g,"-");}
+function formatShortDateTime(value){if(!value)return "—";const d=new Date(value);if(Number.isNaN(d.getTime()))return "—";return formatShortDate(d)+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false});}
+function history(){let host=$("historyRows");host.innerHTML="";reports.forEach(r=>{let t=totals(r),tr=document.createElement("tr"),pct=(t.prod+t.totalRej)>0?(t.totalRej/(t.prod+t.totalRej)*100).toFixed(2):"0.00";tr.innerHTML=`<td data-label="Date">${esc(formatShortDate(r.date))}</td><td data-label="Shift">${esc(r.shift)}</td><td data-label="Supervisor">${esc(r.supervisor)}</td><td data-label="Submitted at">${esc(formatShortDateTime(r.submittedAt))}</td><td data-label="Good production (m)">${t.prod.toFixed(1)}</td><td data-label="Rej coils">${t.rejectedCoils}</td><td data-label="Rej coil (m)">${t.rej.toFixed(1)}</td><td data-label="Process Rej (m)">${t.processRej.toFixed(1)}</td><td data-label="Total Rej (m)"><b>${t.totalRej.toFixed(1)}</b></td><td data-label="Rej (%)"><b class="rejection-rate">${pct}%</b></td><td data-label="Coils">${t.coil}</td><td data-label="Status"><span class="pill ${r.status==="Submitted"?"run":"stop"}">${esc(r.status)}</span></td><td data-label="Action" class="history-actions"><button class="secondary small" onclick="openReport('${esc(r.id)}')">Edit</button>${activeUser?.role==="manager"?` <button class="danger small" onclick="deleteReport('${esc(r.id)}')">Delete</button>`:""}</td>`;host.appendChild(tr)});if(!reports.length)host.innerHTML='<tr><td colspan="13">No saved reports.</td></tr>';}
 async function deleteReport(id){if(activeUser?.role!=="manager"){alert("Only a Manager can delete reports.");return;}let r=reports.find(x=>x.id===id);if(!r)return;if(!confirm(`Delete the ${r.date} · ${r.shift} report for ${r.supervisor}? This cannot be undone.`))return;await firestore.collection("reports").doc(id).delete();await loadAll();history();}
 function openReport(id){let r=reports.find(x=>x.id===id);if(!r)return;editId=id;$("date").value=r.date;$("shift").value=r.shift;$("supervisor").value=r.supervisor;$("handover").value=r.handover||"";$("shiftRemarks").value=r.shiftRemarks??r.remarks??"";$("issues").value=r.issues||"";$("pendingActions").value=r.pendingActions||"";$("coils").innerHTML="";let savedCoils=r.coils||[];if(window.matchMedia("(max-width: 900px)").matches){LINES.forEach(line=>addCoil(savedCoils.find(x=>x.line===line)||{line}));}else{savedCoils.forEach(addCoil);}activeMobileLine=0;selectMobileLine(0);$("man").innerHTML="";(r.manpower||[]).forEach(addMan);tab("entry");}
 function dashboardToday(){$("dashboardDate").value=today();dashboard();}
@@ -577,6 +599,39 @@ input,select,textarea,button{max-width:100%}
 }
 </style>
 
+
+<style id="compact-report-action-buttons">
+.history-actions{white-space:nowrap;min-width:92px}
+.history-actions button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:10px;line-height:1.15;padding:4px 6px;margin:0 2px 0 0;border-radius:5px;min-height:24px}
+@media(max-width:600px){
+  .history-actions{white-space:nowrap!important}
+  .history-actions button{font-size:9px;padding:3px 5px;min-height:22px;margin-right:2px}
+}
+</style>
+
+<style id="compact-report-date-time">
+/* Date and submission timestamp stay on one line; reserve enough column width. */
+#historyRows td[data-label="Date"],
+#historyRows td[data-label="Submitted at"]{
+  white-space:nowrap !important;
+  word-break:keep-all;
+  overflow-wrap:normal;
+  font-size:10px;
+  line-height:1.2;
+  letter-spacing:-.2px;
+}
+#historyRows td[data-label="Date"]{min-width:82px;width:82px;}
+#historyRows td[data-label="Submitted at"]{min-width:132px;width:132px;}
+@media(max-width:600px){
+  #historyRows td[data-label="Date"]{
+    min-width:76px;width:76px;font-size:9px;padding-left:5px;padding-right:5px;
+  }
+  #historyRows td[data-label="Submitted at"]{
+    min-width:124px;width:124px;font-size:8.5px;padding-left:5px;padding-right:5px;
+    letter-spacing:-.25px;
+  }
+}
+</style>
 </body></html>`);w.document.close();w.focus();w.print();}
 
 function xml(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
@@ -773,4 +828,13 @@ input,select,textarea,button{max-width:100%}
 }
 </style>
 
+
+<style id="compact-report-action-buttons">
+.history-actions{white-space:nowrap;min-width:92px}
+.history-actions button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:10px;line-height:1.15;padding:4px 6px;margin:0 2px 0 0;border-radius:5px;min-height:24px}
+@media(max-width:600px){
+  .history-actions{white-space:nowrap!important}
+  .history-actions button{font-size:9px;padding:3px 5px;min-height:22px;margin-right:2px}
+}
+</style>
 </body></html>
